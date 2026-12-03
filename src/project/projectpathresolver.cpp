@@ -943,7 +943,9 @@ std::vector<std::byte> ProjectPathResolver::loadBytes(
     const EngineResourceTextLoader &load_engine_resource) const {
     const auto text = loadText(ref, load_engine_resource);
     std::vector<std::byte> bytes(text.size());
-    std::memcpy(bytes.data(), text.data(), text.size());
+    if (!bytes.empty()) {
+        std::memcpy(bytes.data(), text.data(), bytes.size());
+    }
     return bytes;
 }
 

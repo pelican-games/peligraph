@@ -1,4 +1,5 @@
 target_sources(pelican_core PRIVATE
+    assetdata.cpp
     pelican_core.cpp
     gamelogic.cpp
     cameracontrollersystem.cpp
