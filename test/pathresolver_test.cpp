@@ -704,14 +704,14 @@ TEST_CASE("Game code reads whole asset bytes through the project resolver", "[pa
     writeText(sandbox.outside / "sample.bin", std::string_view{"A\0\xff\r\n", 5});
     const std::vector<std::byte> expected{
         std::byte{0x41}, std::byte{0}, std::byte{0xff}, std::byte{0x0d}, std::byte{0x0a}};
-    CHECK(readAssetBytes("mounted/sample.bin") == expected);
-    CHECK(readAssetBytes("project://mounted/sample.bin") == expected);
+    CHECK(std::ranges::equal(readAssetBytes("mounted/sample.bin"), expected));
+    CHECK(std::ranges::equal(readAssetBytes("project://mounted/sample.bin"), expected));
 
     writeText(sandbox.root / "assets" / "empty.bin", "");
     CHECK(readAssetBytes("assets/empty.bin").empty());
     const auto embedded = readAssetBytes("engine://default_config.json");
     REQUIRE_FALSE(embedded.empty());
-    const std::string_view config{reinterpret_cast<const char *>(embedded.data()), embedded.size()};
+    const std::string config{reinterpret_cast<const char *>(embedded.data()), embedded.size()};
     CHECK(config == engineResourceOrThrow("default_config.json"));
 
     CHECK_THROWS_WITH(readAssetBytes("assets/missing.bin"),
