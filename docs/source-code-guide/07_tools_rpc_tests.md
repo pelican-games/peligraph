@@ -1604,7 +1604,7 @@ launcher は起動のたびに最初に [`sweep_lease_logs()`](../../test/gpu_le
 | event の frame boundary | [`eventlayer_test.cpp`](../../test/eventlayer_test.cpp#L48) |
 | input queue、edge、borrow lifetime | [`inputstate_test.cpp`](../../test/inputstate_test.cpp#L14) |
 | action map と layer consumption | [`inputactions_test.cpp`](../../test/inputactions_test.cpp#L107) |
-| project/path/security | [`projectconfig_test.cpp`](../../test/projectconfig_test.cpp#L188)、[`pathresolver_test.cpp`](../../test/pathresolver_test.cpp#L157) |
+| project/path/security | [`projectconfig_test.cpp`](../../test/projectconfig_test.cpp#L188)、[`pathresolver_test.cpp`](../../test/pathresolver_test.cpp#L158) |
 | physics の幾何と world binding | [`physquery_test.cpp`](../../test/physquery_test.cpp#L112)、[`physworld_test.cpp`](../../test/physworld_test.cpp#L55) |
 | frame graph の順序/異常系 | [`frameplanner_test.cpp`](../../test/frameplanner_test.cpp#L302) |
 | rendering JSON | [`renderingpass_helpers_test.cpp`](../../test/renderingpass_helpers_test.cpp#L21) |
@@ -1742,7 +1742,7 @@ skip が緑を汚さない以上、`ctest` の exit code だけでは検出で�
 
 ## 7.9 テストの実行方法
 
-repository の基本手順は [`README.md`](../../README.md#L59) にあります。
+repository の基本手順は [`README.md`](../../README.md#L61) にあります。
 
 ```powershell
 cmake . -B build -DCMAKE_PREFIX_PATH=<Qtの場所>

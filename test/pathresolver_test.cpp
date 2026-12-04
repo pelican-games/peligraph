@@ -3,6 +3,7 @@
 #include "../src/project/shadersourceresolver.hpp"
 #include "../src/core/log.hpp"
 
+#include <assetdata.hpp>
 #include <catch2/matchers/catch_matchers.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -688,6 +689,36 @@ TEST_CASE("WP354 shader source open references preserve logical schemes and exac
             "shaders/local", ShaderSourceStage::vertex),
         Catch::Matchers::ContainsSubstring(
             "PathResolver setup must be called"));
+}
+
+TEST_CASE("Game code reads whole asset bytes through the project resolver", "[pathresolver][sdk]") {
+    Sandbox sandbox;
+    const nlohmann::json overrides{
+        {"asset_stores", {{"library", sandbox.outside.generic_string()}}}};
+    writeText(sandbox.root / ".pelican" / "local.json", overrides.dump());
+    auto &resolver = resolverForTest();
+    resolver.resetForTesting();
+    const auto project = projectEnvelope({{"asset_stores", {{"library", {{"mount", "mounted"}}}}}});
+    resolver.setup(sandbox.root, false, project);
+
+    writeText(sandbox.outside / "sample.bin", std::string_view{"A\0\xff\r\n", 5});
+    const std::vector<std::byte> expected{
+        std::byte{0x41}, std::byte{0}, std::byte{0xff}, std::byte{0x0d}, std::byte{0x0a}};
+    CHECK(std::ranges::equal(readAssetBytes("mounted/sample.bin"), expected));
+    CHECK(std::ranges::equal(readAssetBytes("project://mounted/sample.bin"), expected));
+
+    writeText(sandbox.root / "assets" / "empty.bin", "");
+    CHECK(readAssetBytes("assets/empty.bin").empty());
+    const auto embedded = readAssetBytes("engine://default_config.json");
+    REQUIRE_FALSE(embedded.empty());
+    const std::string config{reinterpret_cast<const char *>(embedded.data()), embedded.size()};
+    CHECK(config == engineResourceOrThrow("default_config.json"));
+
+    CHECK_THROWS_WITH(readAssetBytes("assets/missing.bin"),
+                      Catch::Matchers::ContainsSubstring("missing.bin"));
+    CHECK_THROWS_WITH(readAssetBytes("../outside/secret.txt"),
+                      Catch::Matchers::ContainsSubstring("escapes project root"));
+    resolver.resetForTesting();
 }
 
 } // namespace Pelican

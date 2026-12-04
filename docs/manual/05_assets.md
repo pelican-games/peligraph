@@ -491,6 +491,22 @@ glob → レシピの中央表(`pelican.import_rules` v1)で一括取り込み�
 
 test: `ab1_audio_analysis_test` の [「AB-1 a bake of 440 Hz then silence: rms and peak follow the tone and the band holding 440 Hz leads」](../../test/ab1_audio_analysis_test.cpp#L156)(CLI で焼く。前半 440 Hz・後半無音の 1 秒の WAV で、前半の rms と peak、440 Hz を含む `band:3` が他の帯より大きいこと、後半がほぼ 0、2 回焼いて同じ bytes、option の組、範囲外の `--bands 0` で何も書かないこと)。
 
+## 5.9 ゲームコードから独自形式のデータを読む
+
+ゲーム DLL では `<assetdata.hpp>` の `Pelican::readAssetBytes` を使って、譜面やステージ定義などのファイルをバイト列として読み込めます。
+
+```cpp
+#include <assetdata.hpp>
+
+auto loadLevelData() {
+    return Pelican::readAssetBytes("data/levels.bin");
+}
+```
+
+`data/levels.bin` と `project://data/levels.bin` は同じファイルを指します。アセットストアのマウント設定も適用されます。`engine://default_config.json` のような組み込みリソースも読めます。
+
+戻り値は呼び出し側が所有する `std::vector<std::byte>` です。途中のゼロバイトを含むデータをそのまま返し、空ファイルは空のベクターになります。パスの解決や読み込みに失敗した場合は例外が送出されます。
+
 ## 関連文書
 
 - [../design_asset_format_policy.md](../design_asset_format_policy.md) — 二層モデルと形式ポリシー(状態列は一部古い。この章が現状)
